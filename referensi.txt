@@ -42,3 +42,29 @@ jalankan git untuk kirim file ke github
 
 git push origin master
 
+Konfigurasi Midtrans Payment Gateway
+
+instal midtrans: composer require midtrans/midtrans-php
+
+email : rdin9935@gmail.com
+pass midtran : Restoku@2026
+
+https://dashboard.sandbox.midtrans.com/dashboard
+
+setelah masuk
+klik setting kemudian accsess Keys
+
+generate
+
+Key Name : Restoku Local Dev
+
+note : Integrasi API Restoranku Sandbox
+
+Key : SB-Mid-server-STcgxo7XyGhJRuegWG26zilC
+
+untuk tes pembayaran
+https://simulator.sandbox.midtrans.com/v2/qris/payment?journeyId=qris-mpm-00ffd236-96d9-439a-83d1-3b1b619719c0
+
+menggunakan dashboard mazzer admin
+
+https://github.com/adityafakhrii/restoranku-admin
