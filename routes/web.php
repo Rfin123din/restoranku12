@@ -33,6 +33,7 @@ Route::get('/dashboard', function () {
 
 // category routes
  Route::resource('categories', CategoryController::class);
+ Route::post('items/update-status/{order}', [ItemController::class, 'updateStatus'])->name('items.updateStatus');
  Route::resource('items', ItemController::class);
  Route::resource('roles', RoleController::class);
  Route::resource('users', UserController::class);
