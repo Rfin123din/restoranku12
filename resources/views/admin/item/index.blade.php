@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="{{ asset('assets/admin/compiled/css/table-datatable.css') }}">
 @endsection
 
-
 @section('content')
  <div class="page-heading">
     <div class="page-title">
@@ -69,8 +68,15 @@
                                 <a href="{{ route('items.edit', $item->id) }}" class="btn btn-warning btn-sm">
                                     <i class="bi bi-pencil"></i> Ubah
                                 </a>
+                                <form action="{{ route('items.destroy', $item->id) }}" method="POST" style="display: inline-block;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Apakah anda yakin ingin menghapus menu ini?')">
+                                        <i class="bi bi-trash"></i> Hapus
+                                    </button>
+                                </form>
                             </td>
-                            <td>
+                            {{-- <td>
                                 @if ($item->is_active == 1)
                                     <form action="#" method="POST">
                                         @csrf
@@ -88,7 +94,7 @@
                                         </button>
                                     </form>
                                 @endif
-                            </td>
+                            </td> --}}
                         </tr>
 
                         @endforeach
