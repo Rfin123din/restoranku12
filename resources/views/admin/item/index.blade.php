@@ -1,22 +1,21 @@
-
 @extends('admin.layouts.master')
- @section('title', 'Daftar Menu')
+@section('title', 'Daftar Menu')
 
- @section('css')
+@section('css')
 <link rel="stylesheet" href="{{ asset('assets/admin/extensions/simple-datatables/style.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/admin/compiled/css/table-datatable.css') }}">
 @endsection
 
 @section('content')
- <div class="page-heading">
+<div class="page-heading">
     <div class="page-title">
         <div class="row">
             <div class="col-12 col-md-6 order-md-1 order-last">
                 <h3>Daftar Menu</h3>
-                <p class="text-subtitle text-muted">Berbagai menu yang tersedia</p>
+                <p class="text-subtitle text-muted">Berbagai pilihan menu terbaik</p>
             </div>
             <div class="col-12 col-md-6 order-md-2 order-first">
-                 <a href="{{ route('items.create') }}" class="btn btn-primary float-start float-lg-end">
+                <a href="{{ route('items.create') }}" class="btn btn-primary float-start float-lg-end">
                     <i class="bi bi-plus"></i>
                     Tambah Menu
                 </a>
@@ -25,8 +24,9 @@
     </div>
     <section class="section">
         <div class="card">
-            @if (session('success'))
-                 <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <div class="card-body">
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
                         <p><i class="bi bi-check-circle-fill"></i> {{ session('success') }}</p>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -68,17 +68,10 @@
                                 <a href="{{ route('items.edit', $item->id) }}" class="btn btn-warning btn-sm">
                                     <i class="bi bi-pencil"></i> Ubah
                                 </a>
-                                <form action="{{ route('items.destroy', $item->id) }}" method="POST" style="display: inline-block;">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Apakah anda yakin ingin menghapus menu ini?')">
-                                        <i class="bi bi-trash"></i> Hapus
-                                    </button>
-                                </form>
                             </td>
-                            {{-- <td>
+                            <td>
                                 @if ($item->is_active == 1)
-                                    <form action="#" method="POST">
+                                    <form action="{{ route('items.updateStatus', $item->id) }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="is_active" value="0">
                                         <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Apakah anda yakin ingin menonaktifkan menu ini?')">
@@ -86,7 +79,7 @@
                                         </button>
                                     </form>
                                 @else
-                                    <form action="#" method="POST">
+                                    <form action="{{ route('items.updateStatus', $item->id) }}" method="POST">
                                         @csrf
                                         <input type="hidden" name="is_active" value="1">
                                         <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Apakah anda yakin ingin mengaktifkan menu ini?')">
@@ -94,12 +87,13 @@
                                         </button>
                                     </form>
                                 @endif
-                            </td> --}}
+                            </td>
                         </tr>
 
                         @endforeach
                     </tbody>
                 </table>
+            </div>
         </div>
 
     </section>

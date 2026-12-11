@@ -154,126 +154,142 @@ class MenuController extends Controller
         return view('customer.checkout', compact('cart','tableNumber'));
     }
 
-    public function storeOrder(Request $request)
-    {
-        $cart = Session::get('cart');
-        $tableNumber = Session::get('tableNumber');
-
-        if(empty($cart)) {
-            return redirect()->route('cart')->with('error', 'Keranjang masih kosong');
-        }
-
-        $validator = Validator::make($request->all(), [
-            'fullname' => 'required|string|max:255',
-            'phone' => 'required|string|max:15',
-        ]);
-
-        if ($validator->fails()) {
-            return redirect()->route('checkout')->withErrors($validator);
-        }
-
-        $total = 0;
-        foreach ($cart as $item) {
-            $total += $item['price'] * $item['qty'];
-        }
-
-         $totalAmount = 0;
-         $itemDetails = [];
-
-        foreach ($cart as $item) {
-            $qty = (int) $item['qty'];
-            $basePrice = (int) round($item['price']);
-            $itemWithTax = (int) round($basePrice + ($basePrice * 0.1));
-
-            $totalAmount += $qty * $basePrice;
-
-            $itemDetails[] = [
-                'id' => (string) $item['id'],
-                'price' => $itemWithTax,
-                'quantity' => $qty,
-                'name' => substr($item['name'], 0, 50),
-            ];
-        }
-
-        foreach ($cart as $item) {
-            $totalAmount += $item['qty'] * $item['price'];
-
-            $itemDetails[] = [
-                'id' => $item['id'],
-                'price' => (int) ($item['price'] + ($item['price'] * 0.1)),
-                'quantity' => $item['qty'],
-                'name' => substr($item['name'], 0, 50),
-            ];
-        }
 
 
-        $user = User::firstOrCreate([
-            'fullname' => $request->input('fullname'),
-            'phone' => $request->input('phone'),
-            'role_id' => 4
-        ]);
+public function storeOrder(Request $request)
+{
+    $cart = Session::get('cart');
+    $tableNumber = Session::get('tableNumber');
 
-        $order = Order::create([
-            'order_code' => 'ORD-'.$tableNumber.'-'. time(),
-            'user_id' => $user->id,
-            'subtotal' => $totalAmount,
-            'tax' => 0.1 * $totalAmount,
-            'grand_total' => $totalAmount + (0.1 * $totalAmount),
-            'status' => 'pending',
-            'table_number' => $tableNumber,
-            'payment_method' => $request->payment_method,
-            'note' => $request->note,
-        ]);
-
-        foreach ($cart as $itemId => $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'item_id' => $item['id'],
-                'quantity' => $item['qty'],
-                'price' => $item['price'] * $item['qty'],
-                'tax' => 0.1 * $item['price'] * $item['qty'],
-                'total_price' => ($item['price'] * $item['qty']) + (0.1 * $item['price'] * $item['qty']),
-            ]);
-        }
-
-        Session::forget('cart');
-
-        if($request->payment_method == 'tunai') {
-            return redirect()->route('checkout.success', ['orderId' => $order->order_code])->with('success', 'Pesanan berhasil dibuat');
-        } else {
-            \Midtrans\Config::$serverKey = config('midtrans.server_key');
-            \Midtrans\Config::$isProduction = config('midtrans.is_production');
-            \Midtrans\Config::$isSanitized = true;
-            \Midtrans\Config::$is3ds = true;
-
-            $params = [
-                    'transaction_details' => [
-                        'order_id' => $order->order_code,
-                        'gross_amount' =>  (int) $order->grand_total,
-                ],
-                    'item_details' => $itemDetails,
-                    'customer_details' => [
-                        'first_name' => $user->fullname ?? 'Guest',
-                        'phone' => $user->phone,
-                ],
-                    'payment_type' => 'qris',
-            ];
-
-            try {
-                $snapToken = \Midtrans\Snap::getSnapToken($params);
-                return response()->json([
-                    'status' => 'success',
-                    'snap_token' => $snapToken,
-                    'order_code' => $order->order_code,
-                ]);
-            } catch (\Exception $e) {
-                return response()->json([
-                    'status' => 'error',
-                    'message' => 'Gagal membuat pesanan. Silakan coba lagi.'
-                ]);
-            }
-        }
+    if (empty($cart)) {
+        return redirect()->route('cart')->with('error', 'Keranjang masih kosong');
     }
+
+    $validator = Validator::make($request->all(), [
+        'fullname' => 'required|string|max:255',
+        'phone' => 'required|string|max:15',
+    ]);
+
+    if ($validator->fails()) {
+        return redirect()->route('checkout')->withErrors($validator);
+    }
+
+    // 1. Hitung subtotal dan siapkan item Midtrans
+    $subtotal = 0;
+    $itemDetails = [];
+
+    foreach ($cart as $item) {
+        $qty = (int) $item['qty'];
+        $price = (int) $item['price'];
+
+        $itemTotal = $price * $qty;
+        $subtotal += $itemTotal;
+
+        // Item hanya dimasukkan satu kali
+        $itemDetails[] = [
+            'id' => (string) $item['id'],
+            'price' => $price,
+            'quantity' => $qty,
+            'name' => substr($item['name'], 0, 50),
+        ];
+    }
+
+    // 2. Hitung pajak dan total pembayaran
+    $tax = (int) round($subtotal * 0.1);
+    $grandTotal = $subtotal + $tax;
+
+    // Pajak dimasukkan sebagai item terpisah di Midtrans
+    if ($tax > 0) {
+        $itemDetails[] = [
+            'id' => 'tax',
+            'price' => $tax,
+            'quantity' => 1,
+            'name' => 'Pajak 10%',
+        ];
+    }
+
+    // 3. Simpan data pelanggan
+    $user = User::firstOrCreate([
+        'fullname' => $request->input('fullname'),
+        'phone' => $request->input('phone'),
+        'role_id' => 4
+    ]);
+
+    // 4. Simpan pesanan
+    $order = Order::create([
+        'order_code' => 'ORD-' . $tableNumber . '-' . time(),
+        'user_id' => $user->id,
+        'subtotal' => $subtotal,
+        'tax' => $tax,
+        'grand_total' => $grandTotal,
+        'status' => 'pending',
+        'table_number' => $tableNumber,
+        'payment_method' => $request->payment_method,
+        'note' => $request->note,
+    ]);
+
+    // 5. Simpan detail pesanan
+    foreach ($cart as $item) {
+        $itemTotal = (int) $item['price'] * (int) $item['qty'];
+        $itemTax = (int) round($itemTotal * 0.1);
+
+        OrderItem::create([
+            'order_id' => $order->id,
+            'item_id' => $item['id'],
+            'quantity' => $item['qty'],
+            'price' => $itemTotal,
+            'tax' => $itemTax,
+            'total_price' => $itemTotal + $itemTax,
+        ]);
+    }
+
+    // 6. Kosongkan keranjang
+    Session::forget('cart');
+
+    // 7. Pembayaran tunai
+    if ($request->payment_method == 'tunai') {
+        return redirect()->route('checkout.success', [
+            'orderId' => $order->order_code
+        ])->with('success', 'Pesanan berhasil dibuat');
+    }
+
+    // 8. Konfigurasi Midtrans
+    \Midtrans\Config::$serverKey = config('midtrans.server_key');
+    \Midtrans\Config::$isProduction = config('midtrans.is_production');
+    \Midtrans\Config::$isSanitized = true;
+    \Midtrans\Config::$is3ds = true;
+
+    $params = [
+        'transaction_details' => [
+            'order_id' => $order->order_code,
+            'gross_amount' => (int) $order->grand_total,
+        ],
+        'item_details' => $itemDetails,
+        'customer_details' => [
+            'first_name' => $user->fullname ?? 'Guest',
+            'phone' => $user->phone,
+        ],
+        'payment_type' => 'qris',
+    ];
+
+    try {
+        $snapToken = \Midtrans\Snap::getSnapToken($params);
+
+        return response()->json([
+            'status' => 'success',
+            'snap_token' => $snapToken,
+            'order_code' => $order->order_code,
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Gagal membuat pesanan. Silakan coba lagi.'
+        ]);
+    }
+}
+
+
 
     public function checkoutSuccess($orderId)
     {
