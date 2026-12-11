@@ -68,3 +68,8 @@ https://simulator.sandbox.midtrans.com/v2/qris/payment?journeyId=qris-mpm-00ffd2
 menggunakan dashboard mazzer admin
 
 https://github.com/adityafakhrii/restoranku-admin
+
+Setup Autentikasi dengan Breeze
+
+1 install laravel breze
+

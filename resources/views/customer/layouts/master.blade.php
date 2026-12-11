@@ -1,34 +1,42 @@
-@include('admin.layouts.__header')
+@include('customer.layouts.__header')
 
-<body>
-    <script src="{{ asset('assets/admin/static/js/initTheme.js') }}"></script>
-    @include('admin.layouts.__sidebar')
+    <body>
 
-    <div id="app">
-        <div id="main">
-            <header class="mb-3">
-                <a href="#" class="burger-btn d-block d-xl-none">
-                    <i class="bi bi-justify fs-3"></i>
-                </a>
-            </header>
-
-            @yield('content')
-
-            @include('admin.layouts.__footer')
-
+        <!-- Spinner Start -->
+        <div id="spinner" class="show w-100 vh-100 bg-white position-fixed translate-middle top-50 start-50  d-flex align-items-center justify-content-center">
+            <div class="spinner-grow text-primary" role="status"></div>
         </div>
-    </div>
+        <!-- Spinner End -->
 
-    <script src="{{ asset('assets/admin/static/js/components/dark.js') }}"></script>
-    <script src="{{ asset('assets/admin/extensions/perfect-scrollbar/perfect-scrollbar.min.js') }}"></script>
-    <script src="{{ asset('assets/admin/compiled/js/app.js') }}"></script>
+        <!-- Navbar start -->
+        @include('customer.layouts.__navbar')
+        <!-- Navbar End -->
 
-    <!-- Need: Apexcharts -->
-    <script src="{{ asset('assets/admin/extensions/apexcharts/apexcharts.min.js') }}"></script>
-    <script src="{{ asset('assets/admin/static/js/pages/dashboard.js') }}"></script>
+        @yield('content')
+
+        <!-- Footer Start -->
+        @include('customer.layouts.__footer')
+        <!-- Footer End -->
+
+        <!-- Back to Top -->
+        <a href="#" class="btn btn-primary border-3 border-primary rounded-circle back-to-top"><i class="fa fa-arrow-up"></i></a>
+
+
+    <!-- JavaScript Libraries -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('assets/customer/lib/easing/easing.min.js') }}"></script>
+    <script src="{{ asset('assets/customer/lib/waypoints/waypoints.min.js') }}"></script>
+    <script src="{{ asset('assets/customer/lib/lightbox/js/lightbox.min.js') }}"></script>
+    <script src="{{ asset('assets/customer/lib/owlcarousel/owl.carousel.min.js') }}"></script>
+
+    <!-- Template Javascript -->
+    <script src="{{ asset('assets/customer/js/main.js') }}"></script>
+
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+    </script>
 
     @yield('script')
-
-</body>
-
+    </body>
 </html>

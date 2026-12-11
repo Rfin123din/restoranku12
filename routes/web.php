@@ -39,3 +39,5 @@ Route::get('/dashboard', function () {
  Route::resource('users', UserController::class);
  Route::resource('orders', OrderController::class);
 
+ Route::post('items/update-status/{order}', [ItemController::class, 'updateStatus'])->name('items.updateStatus');
+
