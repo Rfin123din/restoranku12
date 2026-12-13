@@ -72,4 +72,7 @@ https://github.com/adityafakhrii/restoranku-admin
 Setup Autentikasi dengan Breeze
 
 1 install laravel breze
+composer require breeze/laravel
+composer require laravel/breeze --dev
 
+php artisan breeze:install
