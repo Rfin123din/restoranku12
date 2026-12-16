@@ -76,3 +76,16 @@ composer require breeze/laravel
 composer require laravel/breeze --dev
 
 php artisan breeze:install
+
+aplikasi menggunakan
+instalasi ravel 12
+
+setup env
+setting waktu indonesia
+
+APP_TIMEZONE=asia/jakarta
+
+Setup Repository Git
+penyimpanan menggunakan github
+
+
